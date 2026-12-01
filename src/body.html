@@ -162,7 +162,7 @@
     <div class="row sp"><h2>Chess &middot; every move costs chips</h2><span class="mono" id="chStats" style="font-size:14px"></span></div>
     <details class="how" open>
       <summary>How this works (tap to hide)</summary>
-      <p style="margin:8px 0 0">You play White against the house. <b>Every game has a buy-in</b>, and <b>each move you make costs chips too</b> (at least 50). The easier opponents are the expensive ones to play, and the hardest has the cheapest entry and the biggest prize. The win prize stays fixed until what you have spent on moves passes half of it. After that, every extra move you pay for is added to the prize, so a long game is always paid back if you win. Draw and you get half of everything you paid back, lose and it is all gone. Tap a piece, then tap where it should go. Castling, en passant and promotion (to a queen) all work.</p>
+      <p style="margin:8px 0 0">You play White against the house. <b>Every game has a buy-in</b>, and <b>each move you make costs chips too</b> (at least 50). The easier opponents are the expensive ones to play, and the hardest has the cheapest entry and the biggest prize. The win prize stays fixed until what you have spent on moves passes half of it. After that, every extra move you pay for is added to the prize, so a long game is always paid back if you win. Draw and you get half of everything you paid back, lose and it is all gone. After any game you can pay 300 chips for a coach to review every move you made. Tap a piece, then tap where it should go. Castling, en passant and promotion (to a queen) all work.</p>
     </details>
     <div id="chPick" class="ch-pick"></div>
     <div id="chPlay" hidden>
@@ -170,6 +170,7 @@
       <div id="chBoard" class="chboard"></div>
     </div>
     <div class="msg" id="chMsg"></div>
+    <div id="chRev" class="chrev" hidden></div>
   </section>
   <section id="p-sl" hidden>
     <div class="row sp"><h2>Sun Slots &middot; three reels</h2><div class="row" style="gap:6px"><input id="slBet" type="number" min="1" value="25" style="width:96px" aria-label="Bet"><button class="btn sm" data-bet="slBet" data-f="0.5">1/2</button><button class="btn sm" data-bet="slBet" data-f="2">2x</button><button class="btn sm" data-bet="slBet" data-f="max">Max</button></div></div>
