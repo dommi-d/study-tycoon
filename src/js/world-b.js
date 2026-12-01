@@ -51,6 +51,8 @@ function frame(){
     const bounce=b.pop>0?1+Math.sin((1-b.pop)*Math.PI)*.35:1;
     const target=b.own>0?.62+Math.min(b.own,12)*.04:.001;
     [1,3,6].forEach((n,i)=>{const th=[3,6,10][i];b.ts[i]+=((b.own>=th?1:.001)-b.ts[i])*Math.min(1,dt*6);b.tiers[i].scale.setScalar(Math.max(.001,b.ts[i]));b.tiers[i].visible=b.ts[i]>.02});
+    b.mods.forEach((m,i)=>{b.ms[i]+=((b.own>=i+1?1:.001)-b.ms[i])*Math.min(1,dt*7);const s=b.ms[i];m.scale.setScalar(Math.max(.001,s*(1+.35*Math.sin(Math.min(1,s)*Math.PI))));m.visible=s>.02});
+    b.pips.children.forEach((p,i)=>{p.visible=b.own>=i+1});
     b.sc+=(target-b.sc)*Math.min(1,dt*8);
     b.g.scale.setScalar(Math.max(.001,b.sc*bounce));b.g.visible=b.sc>.02;
     b.mk.visible=b.own===0;

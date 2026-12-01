@@ -151,7 +151,7 @@ const taskPay=()=>Math.round(60*mult()*tyBonus());
 function renderTycoon(){
   const el=$('#p-tycoon');
   el.innerHTML='<div class="row sp"><h2>Tycoon</h2><span class="tag">+'+fmt(tyRate())+' chips/min while you work</span></div>'+
-  '<p class="mute" style="margin:0 0 14px">Your businesses only run while the work timer does. Idle empires earn nothing. Every business you build also raises what finished tasks pay by 10% (now <b>x'+tyBonus().toFixed(1)+'</b>, so a task pays '+fmt(taskPay())+').</p><div class="biz-grid">'+
+  '<p class="mute" style="margin:0 0 14px">Your businesses only run while the work timer does. Idle empires earn nothing. Every upgrade you buy adds something new to that area on the island (look for the gold pips above each building, one per level). Every business you build also raises what finished tasks pay by 10% (now <b>x'+tyBonus().toFixed(1)+'</b>, so a task pays '+fmt(taskPay())+').</p><div class="biz-grid">'+
   BIZ.map(b=>'<div class="biz"><div class="row sp"><h3>'+b.n+'</h3><span class="own">'+(S.own[b.id]||0)+'</span></div><span class="mute">'+b.d+'</span><span class="mono" style="font-size:13px">+'+fmt(b.r)+'/min each</span><button class="btn primary" data-buy="'+b.id+'">Buy for '+fmt(cost(b))+'</button></div>').join('')+'</div>';
   renderBal();if(window.World)World.sync();
 }

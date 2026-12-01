@@ -215,7 +215,24 @@ Object.keys(SLOT).forEach(k=>{
   const halo=new T.Group();halo.position.y=H+.5;t4.add(halo);
   mesh(halo,TorG(.8,.05,28),GOLD(),0,0,0,Math.PI/2,0,0);mesh(halo,IcoG(.15),M(0xff3d6e,{flatShading:true}),.8,0,0);mesh(halo,IcoG(.15),M(0x17d6c0,{flatShading:true}),-.8,0,0);
   spin.push([halo,0,0,'y',1,.3]);
-  blds[k]={g,mk,own:0,pop:0,sc:.001,tiers:[t2,t3,t4],ts:[.001,.001,.001]};
+  /* every purchase adds one visible upgrade around the building (12 levels), counted by the gold pips floating above it */
+  const R0={cart:1.3,copy:1.45,arcade:1.45,tutor:1.4,tower:1.5,bank:1.6}[k],mods=[];
+  for(let i=0;i<12;i++){
+    const a=i/12*6.2832+.26,m=new T.Group();m.position.set(Math.sin(a)*R0,0,Math.cos(a)*R0);m.rotation.y=a;m.scale.setScalar(.001);m.visible=false;g.add(m);
+    switch(i%6){
+      case 0:mesh(m,BoxG(.3,.16,.3),M(0xe08a2e),0,.08,0);mesh(m,IcoG(.14),M(0x1fae5a,{flatShading:true}),0,.26,0);mesh(m,SphG(.06,8),M(0xff3d6e),.06,.36,.04);break;
+      case 1:mesh(m,CylG(.025,.03,.35,6),BRASS(),0,.17,0);mesh(m,BoxG(.42,.04,.3),PANEL(),0,.4,0,-.5,0,0);break;
+      case 2:mesh(m,CylG(.03,.04,.6,6),BRASS(),0,.3,0);mesh(m,SphG(.1,10),GLOW(0xfff2a8,0xffcc33),0,.66,0);break;
+      case 3:mesh(m,CylG(.04,.06,.25,6),M(0xb5651d),0,.12,0);mesh(m,ConeG(.2,.5,6),M(0x22d46a),0,.45,0);break;
+      case 4:mesh(m,IcoG(.17),GLOW(0x9dffb0,0x3fe070),0,.3,0);mesh(m,CylG(.1,.14,.1,6),M(0x14b8a6),0,.05,0);break;
+      default:mesh(m,CylG(.025,.025,.7,6),BRASS(),0,.35,0);mesh(m,BoxG(.3,.18,.03),M(i<6?0xff5a7a:0xffd23f),.16,.58,0);
+    }
+    mods.push(m);
+  }
+  const pips=new T.Group();pips.position.y=H+1.05;g.add(pips);
+  for(let i=0;i<12;i++){const a=i/12*6.2832,p=mesh(pips,IcoG(.08),GOLD(),Math.sin(a)*.55,0,Math.cos(a)*.55);p.visible=false}
+  spin.push([pips,0,0,'y',.8,.3]);
+  blds[k]={g,mk,own:0,pop:0,sc:.001,tiers:[t2,t3,t4],ts:[.001,.001,.001],mods,ms:Array(12).fill(.001),pips};
 });
 
 /* sky: sunset-tinted clouds and fireflies */

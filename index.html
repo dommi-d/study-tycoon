@@ -550,7 +550,7 @@ const taskPay=()=>Math.round(60*mult()*tyBonus());
 function renderTycoon(){
   const el=$('#p-tycoon');
   el.innerHTML='<div class="row sp"><h2>Tycoon</h2><span class="tag">+'+fmt(tyRate())+' chips/min while you work</span></div>'+
-  '<p class="mute" style="margin:0 0 14px">Your businesses only run while the work timer does. Idle empires earn nothing. Every business you build also raises what finished tasks pay by 10% (now <b>x'+tyBonus().toFixed(1)+'</b>, so a task pays '+fmt(taskPay())+').</p><div class="biz-grid">'+
+  '<p class="mute" style="margin:0 0 14px">Your businesses only run while the work timer does. Idle empires earn nothing. Every upgrade you buy adds something new to that area on the island (look for the gold pips above each building, one per level). Every business you build also raises what finished tasks pay by 10% (now <b>x'+tyBonus().toFixed(1)+'</b>, so a task pays '+fmt(taskPay())+').</p><div class="biz-grid">'+
   BIZ.map(b=>'<div class="biz"><div class="row sp"><h3>'+b.n+'</h3><span class="own">'+(S.own[b.id]||0)+'</span></div><span class="mute">'+b.d+'</span><span class="mono" style="font-size:13px">+'+fmt(b.r)+'/min each</span><button class="btn primary" data-buy="'+b.id+'">Buy for '+fmt(cost(b))+'</button></div>').join('')+'</div>';
   renderBal();if(window.World)World.sync();
 }
@@ -1647,7 +1647,24 @@ Object.keys(SLOT).forEach(k=>{
   const halo=new T.Group();halo.position.y=H+.5;t4.add(halo);
   mesh(halo,TorG(.8,.05,28),GOLD(),0,0,0,Math.PI/2,0,0);mesh(halo,IcoG(.15),M(0xff3d6e,{flatShading:true}),.8,0,0);mesh(halo,IcoG(.15),M(0x17d6c0,{flatShading:true}),-.8,0,0);
   spin.push([halo,0,0,'y',1,.3]);
-  blds[k]={g,mk,own:0,pop:0,sc:.001,tiers:[t2,t3,t4],ts:[.001,.001,.001]};
+  /* every purchase adds one visible upgrade around the building (12 levels), counted by the gold pips floating above it */
+  const R0={cart:1.3,copy:1.45,arcade:1.45,tutor:1.4,tower:1.5,bank:1.6}[k],mods=[];
+  for(let i=0;i<12;i++){
+    const a=i/12*6.2832+.26,m=new T.Group();m.position.set(Math.sin(a)*R0,0,Math.cos(a)*R0);m.rotation.y=a;m.scale.setScalar(.001);m.visible=false;g.add(m);
+    switch(i%6){
+      case 0:mesh(m,BoxG(.3,.16,.3),M(0xe08a2e),0,.08,0);mesh(m,IcoG(.14),M(0x1fae5a,{flatShading:true}),0,.26,0);mesh(m,SphG(.06,8),M(0xff3d6e),.06,.36,.04);break;
+      case 1:mesh(m,CylG(.025,.03,.35,6),BRASS(),0,.17,0);mesh(m,BoxG(.42,.04,.3),PANEL(),0,.4,0,-.5,0,0);break;
+      case 2:mesh(m,CylG(.03,.04,.6,6),BRASS(),0,.3,0);mesh(m,SphG(.1,10),GLOW(0xfff2a8,0xffcc33),0,.66,0);break;
+      case 3:mesh(m,CylG(.04,.06,.25,6),M(0xb5651d),0,.12,0);mesh(m,ConeG(.2,.5,6),M(0x22d46a),0,.45,0);break;
+      case 4:mesh(m,IcoG(.17),GLOW(0x9dffb0,0x3fe070),0,.3,0);mesh(m,CylG(.1,.14,.1,6),M(0x14b8a6),0,.05,0);break;
+      default:mesh(m,CylG(.025,.025,.7,6),BRASS(),0,.35,0);mesh(m,BoxG(.3,.18,.03),M(i<6?0xff5a7a:0xffd23f),.16,.58,0);
+    }
+    mods.push(m);
+  }
+  const pips=new T.Group();pips.position.y=H+1.05;g.add(pips);
+  for(let i=0;i<12;i++){const a=i/12*6.2832,p=mesh(pips,IcoG(.08),GOLD(),Math.sin(a)*.55,0,Math.cos(a)*.55);p.visible=false}
+  spin.push([pips,0,0,'y',.8,.3]);
+  blds[k]={g,mk,own:0,pop:0,sc:.001,tiers:[t2,t3,t4],ts:[.001,.001,.001],mods,ms:Array(12).fill(.001),pips};
 });
 
 /* sky: sunset-tinted clouds and fireflies */
@@ -1717,6 +1734,8 @@ function frame(){
     const bounce=b.pop>0?1+Math.sin((1-b.pop)*Math.PI)*.35:1;
     const target=b.own>0?.62+Math.min(b.own,12)*.04:.001;
     [1,3,6].forEach((n,i)=>{const th=[3,6,10][i];b.ts[i]+=((b.own>=th?1:.001)-b.ts[i])*Math.min(1,dt*6);b.tiers[i].scale.setScalar(Math.max(.001,b.ts[i]));b.tiers[i].visible=b.ts[i]>.02});
+    b.mods.forEach((m,i)=>{b.ms[i]+=((b.own>=i+1?1:.001)-b.ms[i])*Math.min(1,dt*7);const s=b.ms[i];m.scale.setScalar(Math.max(.001,s*(1+.35*Math.sin(Math.min(1,s)*Math.PI))));m.visible=s>.02});
+    b.pips.children.forEach((p,i)=>{p.visible=b.own>=i+1});
     b.sc+=(target-b.sc)*Math.min(1,dt*8);
     b.g.scale.setScalar(Math.max(.001,b.sc*bounce));b.g.visible=b.sc>.02;
     b.mk.visible=b.own===0;
