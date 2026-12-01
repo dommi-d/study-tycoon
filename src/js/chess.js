@@ -205,4 +205,6 @@ $('#chRes').addEventListener('click',()=>{
   const ch=S.chess;if(chBusy||!ch.live)return;
   if(!ch._rc){ch._rc=1;$('#chRes').textContent='Tap again to resign';setTimeout(()=>{ch._rc=0;chRender()},3000);return}
   ch._rc=0;chFinish('resign');
+  /* back to the opponent buttons straight away; the result stays in the message line */
+  ch.g=null;chSel=-1;chPicking=false;touch();flush();chRender();
 });
