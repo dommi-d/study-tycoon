@@ -35,6 +35,8 @@ src/js/world-a.js    3D island scene (three.js): terrain and buildings
 src/js/world-b.js    3D island scene: coins, camera, animation loop
 src/js/td.js         Sun Guard tower defense
 src/js/chess.js      chess engine and board
+src/js/chreview.js    paid post-game coaching review
+src/js/chdrills.js    chess drills (13 one-move lessons)
 src/js/slots.js      slot machine
 src/js/roulette.js   roulette table and wheel
 src/js/markets.js    prediction markets and startup

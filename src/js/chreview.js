@@ -1,5 +1,5 @@
 /* ---------- Chess coaching: a paid post-game review (300 chips). The engine grades every White move, then explains it. ---------- */
-const CHREV_COST=300;
+const CHREV_BASE=300;
 const CHPN={P:'pawn',N:'knight',B:'bishop',R:'rook',Q:'queen',K:'king'};
 const CHCAT=['Best','Good','Inaccuracy','Mistake','Blunder'];
 const chSq=s=>'abcdefgh'[s&7]+(8-(s>>3));
@@ -132,17 +132,18 @@ async function chReviewRun(){
 }
 function chRevSave(res){
   const ch=S.chess;
-  if(ch.mv&&ch.mv.length>=2)ch.rev={mv:ch.mv.slice(),res,lv:ch.lv||0,paid:0,a:null};else ch.rev=null;
+  if(ch.mv&&ch.mv.length>=2)ch.rev={mv:ch.mv.slice(),res,lv:ch.lv||0,paid:0,a:null,cost:chNice(CHREV_BASE*chScale())};else ch.rev=null;
 }
 function chRevRender(){
   const ch=S.chess,box=$('#chRev');if(!box)return;
   const rev=ch&&ch.rev;
-  if(!rev||ch.live){box.hidden=true;return}
+  if(!rev||ch.live||chView==='drills'||chView==='drill'&&!(ch.g&&!chPicking)){box.hidden=true;return}
+  if(!rev.cost)rev.cost=chNice(CHREV_BASE*chScale());
   box.hidden=false;
   const RS={win:'You won',loss:'You lost',draw:'Draw',resign:'You resigned'}[rev.res]||'Last game';
   const head='<h3 style="margin:0 0 6px">Game review &middot; '+RS+' &middot; '+Math.ceil(rev.mv.length/2)+' moves</h3>';
   if(!rev.paid){
-    box.innerHTML=head+'<p style="margin:0 0 10px">Get a coach to go through your whole game: every one of your moves is graded from <b>Best</b> to <b>Blunder</b>, with what went wrong, a better move to try, and the lessons to take away. Reopen it free any time until you play your next game.</p><button id="chRevBuy" class="btn primary"'+(Math.floor(S.chips)>=CHREV_COST?'':' disabled')+'>Review my game &middot; '+CHREV_COST+' chips</button>';
+    box.innerHTML=head+'<p style="margin:0 0 10px">Get a coach to go through your whole game: every one of your moves is graded from <b>Best</b> to <b>Blunder</b>, with what went wrong, a better move to try, and the lessons to take away. Reopen it free any time until you play your next game.</p><button id="chRevBuy" class="btn primary"'+(Math.floor(S.chips)>=rev.cost?'':' disabled')+'>Review my game &middot; '+fmt(rev.cost)+' chips</button>';
     return;
   }
   if(!rev.a){
@@ -206,8 +207,8 @@ document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest||!t.closest('#chRev'))return;
   if(t.closest('#chRevBuy')){
     const ch=S.chess;if(!ch.rev||ch.rev.paid)return;
-    if(Math.floor(S.chips)<CHREV_COST){toast('A game review costs '+CHREV_COST+' chips');return}
-    spend(CHREV_COST,'ch');ch.rev.paid=1;touch();flush();chRevRender();return;
+    if(Math.floor(S.chips)<ch.rev.cost){toast('A game review costs '+fmt(ch.rev.cost)+' chips');return}
+    spend(ch.rev.cost,'ch');ch.rev.paid=1;touch();flush();chRevRender();return;
   }
   if(t.closest('#chCoachBtn')){chCoachAsk();return}
   const rv=t.closest('[data-rv]');if(rv){chRevShow(+rv.dataset.rv)}
